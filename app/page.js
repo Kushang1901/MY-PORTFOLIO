@@ -123,20 +123,6 @@ const projects = [
     ],
   },
   {
-    title: "Dev Prabha Foundation",
-    subtitle: "Non-profit organization portal dedicated to healthcare, education, and livelihood initiatives in Bihar, highlighting community programs and social impact.",
-    category: "NGO & Impact Portal",
-    filterCategory: "web",
-    status: "Live Client",
-    statusType: "live",
-    icon: "volunteer_activism",
-    highlights: ["Healthcare & Education Programs", "Livelihood & Community Outreach", "Accessible Responsive Design"],
-    tech: ["Next.js", "React", "Tailwind CSS", "Responsive UI", "SEO"],
-    actions: [
-      { label: "View Live Site", href: "https://dpf.org.in/", variant: "primary", icon: "arrow_outward" },
-    ],
-  },
-  {
     title: "Hotel Devang",
     subtitle: "Full-stack real-time hotel booking platform and hospitality portal with live room inventory and instant WhatsApp API reservation.",
     category: "Web Application",
