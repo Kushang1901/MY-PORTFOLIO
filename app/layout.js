@@ -103,7 +103,7 @@ export default function RootLayout({ children }) {
         "email": "kushangacharya8830@gmail.com",
         "sameAs": [
           "https://github.com/Kushang1901",
-          "https://linkedin.com/in/kushang-acharya"
+          "https://www.linkedin.com/in/kushang-acharya-3b78a3458/"
         ],
         "image": "https://kushangacharya.vercel.app/profile-image.jpg",
         "alumniOf": {

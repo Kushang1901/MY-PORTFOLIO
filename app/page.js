@@ -682,7 +682,7 @@ export default function Home() {
             <a className="footer-link" href="https://github.com/Kushang1901" target="_blank" rel="noopener noreferrer">
               GitHub
             </a>
-            <a className="footer-link" href="https://www.linkedin.com/in/kushang-acharya-938a712a6/" target="_blank" rel="noopener noreferrer">
+            <a className="footer-link" href="https://www.linkedin.com/in/kushang-acharya-3b78a3458/" target="_blank" rel="noopener noreferrer">
               LinkedIn
             </a>
             <a className="footer-link" href="mailto:kushangacharya8830@gmail.com">
