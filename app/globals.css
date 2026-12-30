@@ -1422,7 +1422,7 @@ section[id] {
   }
 
   .about-portrait-wrap {
-    justify-self: start;
+    justify-self: center;
   }
 
   .project-grid,
@@ -1490,9 +1490,12 @@ section[id] {
     grid-template-columns: 1fr;
   }
 
-  .project-grid,
-  .skills-grid {
+  .project-grid {
     grid-template-columns: 1fr;
+  }
+
+  .skills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .project-filter-bar {
@@ -1512,5 +1515,19 @@ section[id] {
   .footer-row {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .skills-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-eyebrow-line {
+    width: 28px;
+  }
+
+  .hero-eyebrow-row {
+    gap: 0.75rem;
   }
 }

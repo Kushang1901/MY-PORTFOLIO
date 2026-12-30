@@ -59,7 +59,7 @@ const FRAGMENT_SHADER = `
     } else {
       scale.x = screenAspect / imgAspect;
     }
-    float focusX = mix(0.78, 0.50, smoothstep(0.60, 1.25, screenAspect));
+    float focusX = mix(0.78, 0.50, smoothstep(0.65, 1.55, screenAspect));
     // Clamp so left/right edges never show out-of-bounds stretching
     float halfW = scale.x * 0.5;
     focusX = clamp(focusX, halfW, 1.0 - halfW);
@@ -355,8 +355,8 @@ export default function DwarkaHero({ onReady }) {
         scaleX = screenAspect / IMG_ASPECT;
       }
 
-      // Match shader smoothstep(0.60, 1.25, screenAspect) -> focusX 0.78 on mobile, 0.50 on desktop
-      const t = Math.max(0, Math.min(1, (screenAspect - 0.60) / (1.25 - 0.60)));
+      // Match shader smoothstep(0.65, 1.55, screenAspect) -> focusX 0.78 on mobile, ~0.58 at 1024x768, 0.50 on desktop
+      const t = Math.max(0, Math.min(1, (screenAspect - 0.65) / (1.55 - 0.65)));
       const s = t * t * (3 - 2 * t);
       let focusX = 0.78 + (0.50 - 0.78) * s;
       const halfW = scaleX * 0.5;
