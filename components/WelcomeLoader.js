@@ -10,10 +10,10 @@ export default function WelcomeLoader() {
   const [isDone, setIsDone] = useState(false);
 
   const phaseMessages = [
-    "INITIALIZING WORKSPACE...",
-    "LOADING ARCHITECTURAL MODULES...",
-    "CURATING PORTFOLIO SYSTEMS...",
-    "SYSTEM READY // WELCOME",
+    "Preparing coastal scene...",
+    "Loading interactive modules...",
+    "Curating portfolio showcase...",
+    "Welcome to Dwarka",
   ];
 
   const handleComplete = useCallback(() => {
@@ -21,7 +21,7 @@ export default function WelcomeLoader() {
     setTimeout(() => {
       setIsDone(true);
       document.body.style.overflow = "";
-    }, 1100);
+    }, 950);
   }, []);
 
   const handleSkip = useCallback(() => {
@@ -29,13 +29,10 @@ export default function WelcomeLoader() {
   }, [handleComplete]);
 
   useEffect(() => {
-    // Lock body scrolling during load
     document.body.style.overflow = "hidden";
 
-    // Smooth progress simulation
     let currentProgress = 0;
     const interval = setInterval(() => {
-      // Accelerate smoothly
       const increment = Math.max(
         1,
         Math.floor(Math.random() * 3) + (currentProgress > 75 ? 3 : 2)
@@ -57,7 +54,7 @@ export default function WelcomeLoader() {
         clearInterval(interval);
         setTimeout(() => {
           handleComplete();
-        }, 320);
+        }, 300);
       }
     }, 32);
 
@@ -83,15 +80,16 @@ export default function WelcomeLoader() {
       role="status"
       aria-label="Welcome loader animation"
     >
-      {/* Background ambient lighting */}
-      <div className={styles.ambientGlow} aria-hidden="true" />
-      <div className={styles.gridOverlay} aria-hidden="true" />
+      {/* Twilight sky & warm sunset horizon glow */}
+      <div className={styles.sunsetGlow} aria-hidden="true" />
+      <div className={styles.centerGlow} aria-hidden="true" />
+      <div className={styles.horizonLine} aria-hidden="true" />
 
-      {/* Top bar with system status and skip */}
+      {/* Top bar */}
       <div className={styles.loaderTopBar}>
         <div className={styles.systemTag}>
           <span className={styles.systemDot} />
-          <span>PORTFOLIO OS // V2.6</span>
+          <span>PORTFOLIO · 2026</span>
         </div>
         <button
           type="button"
@@ -99,36 +97,74 @@ export default function WelcomeLoader() {
           className={styles.skipBtn}
           aria-label="Skip intro animation"
         >
-          <span>SKIP [ESC]</span>
-          <span className="material-symbols-outlined" style={{ fontSize: "0.88rem" }}>
-            fast_forward
-          </span>
+          <span>Skip</span>
+          <span className={styles.skipKey}>ESC</span>
         </button>
       </div>
 
       {/* Center Stage */}
       <div className={styles.centerStage}>
-        {/* Luxury Insignia Monogram */}
+        {/* Circular Glass Emblem with White Serif K + Golden Swoosh */}
         <div className={styles.insigniaWrap}>
-          <div className={styles.insigniaRing} />
-          <div className={styles.insigniaBox}>
-            <span className={styles.monogram}>KA</span>
+          <div className={styles.insigniaOuterRing} aria-hidden="true" />
+          <div className={styles.insigniaGlass}>
+            <svg
+              className={styles.logoMark}
+              width="58"
+              height="58"
+              viewBox="0 0 64 64"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M15 39C11 45 14 51 24 52C35 53 47 45 50 36"
+                stroke="url(#loaderKSwoosh)"
+                strokeWidth="3.6"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
+              <text
+                x="32"
+                y="45"
+                textAnchor="middle"
+                fill="#ffffff"
+                fontFamily="var(--font-head), 'Playfair Display', Georgia, serif"
+                fontSize="44"
+                fontWeight="700"
+              >
+                K
+              </text>
+              <path
+                d="M13 41C16 51 34 53 48 39"
+                stroke="url(#loaderKSwoosh)"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+              />
+              <defs>
+                <linearGradient id="loaderKSwoosh" x1="12" y1="50" x2="50" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#f7cf67" />
+                  <stop offset="55%" stopColor="#e8b343" />
+                  <stop offset="100%" stopColor="#fbd97c" />
+                </linearGradient>
+              </defs>
+            </svg>
           </div>
-          <div className={styles.cornerTL} />
-          <div className={styles.cornerTR} />
-          <div className={styles.cornerBL} />
-          <div className={styles.cornerBR} />
         </div>
 
-        {/* Name and Editorial Title */}
+        {/* Editorial Name Lockup matching Hero */}
         <div className={styles.brandGroup}>
+          <div className={styles.eyebrowRow}>
+            <span className={styles.eyebrowLine} aria-hidden="true" />
+            <p className={styles.brandRole}>Frontend Architect</p>
+            <span className={styles.eyebrowLine} aria-hidden="true" />
+          </div>
           <h1 className={styles.brandName}>
-            KUSHANG <span className={styles.brandAccent}>ACHARYA</span>
+            Kushang <em className={styles.brandAccent}>Acharya</em>
           </h1>
-          <p className={styles.brandRole}>FRONTEND ARCHITECT &amp; SOFTWARE ENGINEER</p>
         </div>
 
-        {/* Progress Display */}
+        {/* Minimal Glass Progress Bar */}
         <div className={styles.progressContainer}>
           <div className={styles.progressMetrics}>
             <span className={styles.phaseText}>{phaseMessages[phaseIndex]}</span>
@@ -145,10 +181,15 @@ export default function WelcomeLoader() {
         </div>
       </div>
 
-      {/* Bottom Coordinates & Date */}
+      {/* Bottom Location Bar */}
       <div className={styles.loaderFooter}>
-        <span className={styles.footerLabel}>EST. GUJARAT, INDIA</span>
-        <span className={styles.footerLabel}>LAT 22.30° N / LON 73.18° E</span>
+        <span className={styles.footerLocation}>
+          <span className="material-symbols-outlined" style={{ fontSize: "0.95rem", color: "#f5c451" }} aria-hidden="true">
+            location_on
+          </span>
+          <span>Dwarka, Gujarat</span>
+        </span>
+        <span className={styles.footerCoords}>22.2376° N · 68.9675° E</span>
       </div>
     </div>
   );

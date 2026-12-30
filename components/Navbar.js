@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import styles from "./Navbar.module.css";
 
 const navItems = [
@@ -75,21 +74,58 @@ export default function Navbar() {
       <nav className={`${styles.nav} ${scrolled ? styles.scrolled : ""}`}>
         <div className={styles.navContainer}>
           <a
-            href="#about"
+            href="#hero"
             className={styles.logo}
+            aria-label="Kushang Acharya - Home"
             onClick={(event) => {
               event.preventDefault();
-              scrollToSection("about");
+              scrollToSection("hero");
             }}
           >
-            <Image
-              src="/logo.png"
-              alt="Kushang Logo"
-              width={40}
-              height={40}
-              priority
-              style={{ objectFit: "contain" }}
-            />
+            <svg
+              className={styles.logoMark}
+              width="44"
+              height="44"
+              viewBox="0 0 64 64"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              {/* Back half of golden swoosh behind the K */}
+              <path
+                d="M15 39C11 45 14 51 24 52C35 53 47 45 50 36"
+                stroke="url(#kSwooshGrad)"
+                strokeWidth="3.6"
+                strokeLinecap="round"
+                opacity="0.72"
+              />
+              {/* Crisp white editorial serif K */}
+              <text
+                x="32"
+                y="45"
+                textAnchor="middle"
+                fill="#ffffff"
+                fontFamily="var(--font-head), 'Playfair Display', Georgia, serif"
+                fontSize="44"
+                fontWeight="700"
+              >
+                K
+              </text>
+              {/* Front sweeping golden arc crossing cleanly over lower K */}
+              <path
+                d="M13 41C16 51 34 53 48 39"
+                stroke="url(#kSwooshGrad)"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+              />
+              <defs>
+                <linearGradient id="kSwooshGrad" x1="12" y1="50" x2="50" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#f7cf67" />
+                  <stop offset="55%" stopColor="#e8b343" />
+                  <stop offset="100%" stopColor="#fbd97c" />
+                </linearGradient>
+              </defs>
+            </svg>
           </a>
 
           <ul className={styles.navLinks}>
@@ -121,9 +157,20 @@ export default function Navbar() {
           </button>
         </div>
 
+        {/* Backdrop overlay to dim page & close drawer on outside tap */}
+        <div
+          className={`${styles.mobileBackdrop} ${mobileOpen ? styles.mobileBackdropActive : ""}`}
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+
         <div className={`${styles.mobileMenu} ${mobileOpen ? styles.mobileMenuActive : ""}`}>
+          <div className={styles.mobileMenuHeader}>
+            <span className={styles.mobileMenuEyebrow}>Navigation</span>
+          </div>
+
           <ul className={styles.mobileLinks}>
-            {navItems.map((item) => (
+            {navItems.map((item, idx) => (
               <li key={item.id} className={styles.mobileItem}>
                 <a
                   href={`#${item.id}`}
@@ -133,11 +180,34 @@ export default function Navbar() {
                     scrollToSection(item.id);
                   }}
                 >
-                  {item.label}
+                  <span className={styles.mobileIndex}>{String(idx + 1).padStart(2, "0")}</span>
+                  <span className={styles.mobileLabel}>{item.label}</span>
+                  <span className="material-symbols-outlined" style={{ fontSize: "1rem", marginLeft: "auto", opacity: 0.6 }}>
+                    arrow_forward
+                  </span>
                 </a>
               </li>
             ))}
           </ul>
+
+          <div className={styles.mobileMenuFooter}>
+            <a
+              href="/resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={styles.mobileResumeBtn}
+              onClick={() => setMobileOpen(false)}
+            >
+              <span>Download Resume</span>
+              <span className="material-symbols-outlined" style={{ fontSize: "1rem" }}>arrow_outward</span>
+            </a>
+            <div className={styles.mobileLocationPill}>
+              <span className="material-symbols-outlined" style={{ fontSize: "0.95rem", color: "#f5c451" }}>
+                location_on
+              </span>
+              <span>Dwarka, Gujarat</span>
+            </div>
+          </div>
         </div>
       </nav>
     </>

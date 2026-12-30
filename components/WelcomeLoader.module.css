@@ -2,14 +2,14 @@
   position: fixed;
   inset: 0;
   z-index: 999999;
-  background: #0d0b07;
+  background: linear-gradient(160deg, #0b1428 0%, #142142 52%, #24244a 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
   padding: 2rem 2.5rem;
   overflow: hidden;
-  transition: transform 1100ms cubic-bezier(0.76, 0, 0.24, 1), opacity 900ms ease 150ms;
+  transition: transform 950ms cubic-bezier(0.76, 0, 0.24, 1), opacity 800ms ease 120ms;
 }
 
 .exiting {
@@ -18,33 +18,59 @@
   pointer-events: none;
 }
 
-.ambientGlow {
+/* Warm sunset twilight glow evoking Dwarka horizon */
+.sunsetGlow {
   position: absolute;
-  top: 50%;
+  bottom: -18%;
   left: 50%;
-  transform: translate(-50%, -50%);
-  width: 550px;
-  height: 550px;
+  transform: translateX(-50%);
+  width: min(1100px, 120vw);
+  height: 440px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(242, 202, 80, 0.14) 0%, transparent 68%);
-  filter: blur(50px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(245, 196, 81, 0.2) 0%,
+    rgba(232, 130, 68, 0.1) 38%,
+    transparent 72%
+  );
+  filter: blur(60px);
   pointer-events: none;
-  animation: pulseGlow 4s infinite alternate ease-in-out;
+  animation: horizonBreathe 5s ease-in-out infinite alternate;
 }
 
-.gridOverlay {
+.centerGlow {
   position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(rgba(242, 202, 80, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(242, 202, 80, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
+  top: 46%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 196, 81, 0.1) 0%, transparent 68%);
+  filter: blur(55px);
+  pointer-events: none;
+}
+
+.horizonLine {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 72px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(215, 226, 252, 0.16) 28%,
+    rgba(245, 196, 81, 0.34) 50%,
+    rgba(215, 226, 252, 0.16) 72%,
+    transparent 100%
+  );
   pointer-events: none;
 }
 
 .loaderTopBar {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1200px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -54,45 +80,57 @@
 .systemTag {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-mono);
-  font-size: 0.65rem;
-  color: var(--slate-muted);
-  letter-spacing: 0.14em;
+  gap: 0.6rem;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: rgba(215, 226, 252, 0.78);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
 }
 
 .systemDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #50fa7b;
-  box-shadow: 0 0 8px rgba(80, 250, 123, 0.7);
-  animation: blinkDot 1.4s infinite;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #f5c451;
+  box-shadow: 0 0 12px rgba(245, 196, 81, 0.85);
+  animation: blinkDot 1.6s ease-in-out infinite;
 }
 
 .skipBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.4rem 0.8rem;
-  border: 1px solid rgba(77, 70, 53, 0.45);
-  background: rgba(35, 31, 23, 0.5);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  color: var(--on-surface-variant);
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
+  gap: 0.55rem;
+  padding: 0.48rem 1.05rem;
+  border-radius: 999px;
+  border: 1px solid rgba(215, 226, 252, 0.28);
+  background: rgba(16, 26, 52, 0.48);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: #f4f7ff;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
   cursor: pointer;
-  border-radius: 3px;
-  transition: all 180ms ease;
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 
 .skipBtn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
-  background: rgba(242, 202, 80, 0.08);
+  transform: translateY(-1px);
+  border-color: rgba(245, 196, 81, 0.65);
+  background: rgba(245, 196, 81, 0.14);
+  color: #f5c451;
+}
+
+.skipKey {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  padding: 0.12rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(215, 226, 252, 0.85);
+  letter-spacing: 0.06em;
 }
 
 .centerStage {
@@ -100,163 +138,144 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  max-width: 540px;
+  max-width: 520px;
   width: 100%;
   margin: auto 0;
   z-index: 2;
-  gap: 2.2rem;
+  gap: 2rem;
 }
 
-/* Insignia Monogram */
+/* Circular Glass Monogram Emblem */
 .insigniaWrap {
   position: relative;
-  width: 90px;
-  height: 90px;
+  width: 112px;
+  height: 112px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.insigniaRing {
+.insigniaOuterRing {
   position: absolute;
-  inset: -8px;
+  inset: -10px;
   border-radius: 50%;
-  border: 1px dashed rgba(242, 202, 80, 0.3);
-  animation: rotateRing 14s linear infinite;
+  border: 1px solid rgba(245, 196, 81, 0.22);
+  border-top-color: rgba(245, 196, 81, 0.75);
+  animation: rotateRing 9s linear infinite;
 }
 
-.insigniaBox {
-  width: 72px;
-  height: 72px;
-  border: 1px solid rgba(242, 202, 80, 0.45);
-  background: linear-gradient(145deg, rgba(35, 31, 23, 0.92), rgba(17, 14, 7, 0.98));
+.insigniaGlass {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 1px solid rgba(245, 196, 81, 0.36);
+  background: radial-gradient(circle at 35% 30%, rgba(34, 48, 88, 0.85), rgba(11, 20, 40, 0.92));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 28px rgba(242, 202, 80, 0.16);
+  box-shadow:
+    0 20px 45px -16px rgba(3, 8, 20, 0.85),
+    0 0 34px -8px rgba(245, 196, 81, 0.32);
 }
 
-.monogram {
-  font-family: var(--font-head);
-  font-size: 2.1rem;
-  font-weight: 700;
-  color: var(--primary);
-  letter-spacing: 0.06em;
-  text-shadow: 0 0 18px rgba(242, 202, 80, 0.45);
+.logoMark {
+  display: block;
+  width: 58px;
+  height: 58px;
 }
 
-.cornerTL,
-.cornerTR,
-.cornerBL,
-.cornerBR {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-color: var(--primary);
-  border-style: solid;
-}
-
-.cornerTL {
-  top: -2px;
-  left: -2px;
-  border-width: 2px 0 0 2px;
-}
-
-.cornerTR {
-  top: -2px;
-  right: -2px;
-  border-width: 2px 2px 0 0;
-}
-
-.cornerBL {
-  bottom: -2px;
-  left: -2px;
-  border-width: 0 0 2px 2px;
-}
-
-.cornerBR {
-  bottom: -2px;
-  right: -2px;
-  border-width: 0 2px 2px 0;
-}
-
-/* Brand Group */
+/* Editorial Brand Lockup matching Hero */
 .brandGroup {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.7rem;
 }
 
-.brandName {
-  font-family: var(--font-head);
-  font-size: clamp(1.8rem, 4.5vw, 2.6rem);
-  letter-spacing: 0.16em;
-  margin: 0;
-  color: var(--on-surface);
-  font-weight: 700;
-  line-height: 1.1;
-  text-transform: uppercase;
+.eyebrowRow {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
 }
 
-.brandAccent {
-  color: var(--primary);
-  font-style: italic;
-  font-weight: 400;
+.eyebrowLine {
+  width: 30px;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, rgba(245, 196, 81, 0.85), transparent);
 }
 
 .brandRole {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  color: var(--on-surface-variant);
-  margin: 0.35rem 0 0;
+  margin: 0;
+  color: rgba(240, 244, 255, 0.86);
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
 }
 
-/* Progress Container */
+.brandName {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(2.2rem, 5.2vw, 3.6rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow: 0 10px 30px rgba(4, 9, 24, 0.55);
+}
+
+.brandAccent {
+  font-style: italic;
+  font-weight: 500;
+  color: #f5c451;
+}
+
+/* Minimal Sunset Progress Bar */
 .progressContainer {
-  width: 100%;
+  width: min(100%, 400px);
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
 }
 
 .progressMetrics {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
 }
 
 .phaseText {
-  color: var(--slate-muted);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  color: rgba(202, 212, 232, 0.82);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
   font-weight: 500;
 }
 
 .progressNumber {
-  color: var(--primary);
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  color: #f5c451;
+  font-family: var(--font-mono);
   font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
 }
 
 .track {
   width: 100%;
-  height: 3px;
-  background: rgba(77, 70, 53, 0.35);
+  height: 4px;
   border-radius: 999px;
+  background: rgba(215, 226, 252, 0.14);
   overflow: hidden;
   position: relative;
 }
 
 .fill {
   height: 100%;
-  background: linear-gradient(90deg, #d4af37, #f2ca50, #fff2a3);
   border-radius: 999px;
+  background: linear-gradient(90deg, #e3a73b 0%, #f5c451 60%, #ffe6a1 100%);
   position: relative;
   transition: width 40ms linear;
 }
@@ -266,35 +285,52 @@
   right: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: 10px;
-  height: 10px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: #f2ca50;
-  box-shadow: 0 0 14px #f2ca50;
+  background: #ffe08a;
+  box-shadow: 0 0 14px rgba(245, 196, 81, 0.9);
 }
 
+/* Bottom Footer */
 .loaderFooter {
   width: 100%;
-  max-width: 1100px;
+  max-width: 1200px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   z-index: 2;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  color: var(--slate-muted);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
-@keyframes pulseGlow {
+.footerLocation {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.36rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid rgba(215, 226, 252, 0.22);
+  background: rgba(16, 26, 52, 0.45);
+  color: rgba(240, 244, 255, 0.88);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.footerCoords {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: rgba(160, 178, 212, 0.78);
+  letter-spacing: 0.14em;
+}
+
+@keyframes horizonBreathe {
   0% {
-    opacity: 0.6;
-    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.7;
+    transform: translateX(-50%) scale(0.95);
   }
   100% {
     opacity: 1;
-    transform: translate(-50%, -50%) scale(1.08);
+    transform: translateX(-50%) scale(1.06);
   }
 }
 
@@ -312,7 +348,7 @@
     opacity: 1;
   }
   50% {
-    opacity: 0.3;
+    opacity: 0.35;
   }
 }
 
@@ -321,22 +357,13 @@
     padding: 1.5rem 1.25rem;
   }
 
-  .brandName {
-    letter-spacing: 0.12em;
-  }
-
-  .brandRole {
-    font-size: 0.64rem;
-    letter-spacing: 0.16em;
-  }
-
-  .phaseText {
-    font-size: 0.62rem;
+  .horizonLine {
+    bottom: 92px;
   }
 
   .loaderFooter {
     flex-direction: column;
-    gap: 0.35rem;
+    gap: 0.6rem;
     text-align: center;
   }
 }

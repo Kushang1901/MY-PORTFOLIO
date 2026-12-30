@@ -11,6 +11,7 @@ const playfair = Playfair_Display({
   variable: "--font-head",
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
 });
 
 const jetBrainsMono = JetBrains_Mono({
