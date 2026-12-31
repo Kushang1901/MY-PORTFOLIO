@@ -21,6 +21,11 @@
   display: block;
 }
 
+.glCanvas,
+.fallbackImage {
+  z-index: 1;
+}
+
 .fallbackImage {
   object-fit: cover;
   object-position: center;

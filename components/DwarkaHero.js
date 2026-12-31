@@ -389,15 +389,32 @@ export default function DwarkaHero({ onReady }) {
     resize();
     window.addEventListener("resize", resize);
 
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(() => {
+        if (!disposed) resize();
+      });
+      resizeObserver.observe(container);
+    }
+
     const gl =
-      glCanvas.getContext("webgl", { antialias: true, alpha: false, powerPreference: "high-performance" }) ||
-      glCanvas.getContext("experimental-webgl");
+      glCanvas.getContext("webgl", {
+        antialias: true,
+        alpha: false,
+        powerPreference: "high-performance",
+        preserveDrawingBuffer: false,
+      }) || glCanvas.getContext("experimental-webgl");
 
     let program = null;
     let uTime = null;
     let uRes = null;
     let uImgAspect = null;
+    let texture = null;
     let textureLoaded = false;
+    let contextLost = false;
+    let loadedImg = null;
+    let retryCount = 0;
+    let retryTimer = null;
 
     const compileShader = (type, src) => {
       const sh = gl.createShader(type);
@@ -411,54 +428,95 @@ export default function DwarkaHero({ onReady }) {
       return sh;
     };
 
-    if (gl) {
+    const uploadTexture = (imgEl) => {
+      if (!gl || !imgEl || disposed || contextLost) return;
+      if (!texture) {
+        texture = gl.createTexture();
+      }
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, imgEl);
+      textureLoaded = true;
+    };
+
+    const initGLProgram = () => {
+      if (!gl || disposed) return false;
       const vs = compileShader(gl.VERTEX_SHADER, VERTEX_SHADER);
       const fs = compileShader(gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
-      if (vs && fs) {
-        program = gl.createProgram();
-        gl.attachShader(program, vs);
-        gl.attachShader(program, fs);
-        gl.linkProgram(program);
-        if (gl.getProgramParameter(program, gl.LINK_STATUS)) {
-          gl.useProgram(program);
-          const buf = gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-          gl.bufferData(
-            gl.ARRAY_BUFFER,
-            new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-            gl.STATIC_DRAW
-          );
-          const aPos = gl.getAttribLocation(program, "a_pos");
-          gl.enableVertexAttribArray(aPos);
-          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+      if (!vs || !fs) return false;
 
-          uTime = gl.getUniformLocation(program, "u_time");
-          uRes = gl.getUniformLocation(program, "u_resolution");
-          uImgAspect = gl.getUniformLocation(program, "u_imgAspect");
+      program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.error("Program link error:", gl.getProgramInfoLog(program));
+        return false;
+      }
 
-          const tex = gl.createTexture();
-          gl.bindTexture(gl.TEXTURE_2D, tex);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.useProgram(program);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+        gl.STATIC_DRAW
+      );
+      const aPos = gl.getAttribLocation(program, "a_pos");
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-          const img = new Image();
-          img.crossOrigin = "anonymous";
-          img.onload = () => {
-            if (disposed) return;
-            gl.bindTexture(gl.TEXTURE_2D, tex);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-            textureLoaded = true;
-            if (onReady) onReady();
-          };
-          img.onerror = () => {
-            if (!disposed) setWebglFailed(true);
-          };
-          img.src = IMAGE_SRC;
+      uTime = gl.getUniformLocation(program, "u_time");
+      uRes = gl.getUniformLocation(program, "u_resolution");
+      uImgAspect = gl.getUniformLocation(program, "u_imgAspect");
+      texture = gl.createTexture();
+      return true;
+    };
+
+    const handleContextLost = (e) => {
+      e.preventDefault();
+      contextLost = true;
+      textureLoaded = false;
+    };
+
+    const handleContextRestored = () => {
+      if (disposed) return;
+      contextLost = false;
+      if (initGLProgram() && loadedImg) {
+        uploadTexture(loadedImg);
+      }
+    };
+
+    const loadHeroImage = () => {
+      if (disposed) return;
+      const img = new Image();
+      img.onload = () => {
+        if (disposed) return;
+        loadedImg = img;
+        uploadTexture(img);
+        if (onReady) onReady();
+      };
+      img.onerror = () => {
+        if (disposed) return;
+        if (retryCount < 2) {
+          retryCount += 1;
+          retryTimer = setTimeout(loadHeroImage, 250);
         } else {
           setWebglFailed(true);
         }
+      };
+      img.src = IMAGE_SRC;
+    };
+
+    if (gl) {
+      glCanvas.addEventListener("webglcontextlost", handleContextLost, false);
+      glCanvas.addEventListener("webglcontextrestored", handleContextRestored, false);
+
+      if (initGLProgram()) {
+        loadHeroImage();
       } else {
         setWebglFailed(true);
       }
@@ -624,7 +682,7 @@ export default function DwarkaHero({ onReady }) {
       if (disposed) return;
       const elapsed = (now - startTime) * 0.001;
 
-      if (gl && program && textureLoaded) {
+      if (gl && program && textureLoaded && !contextLost) {
         gl.viewport(0, 0, glCanvas.width, glCanvas.height);
         gl.useProgram(program);
         gl.uniform1f(uTime, elapsed);
@@ -636,27 +694,29 @@ export default function DwarkaHero({ onReady }) {
       const w = overlayCanvas.width;
       const h = overlayCanvas.height;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      ctx.clearRect(0, 0, w, h);
+      if (w > 0 && h > 0) {
+        ctx.clearRect(0, 0, w, h);
 
-      drawWavingFlag(elapsed, w, h, dpr);
+        drawWavingFlag(elapsed, w, h, dpr);
 
-      for (let i = 0; i < birds.length; i++) {
-        const b = birds[i];
-        const wrapSpan = 0.56;
-        const startU = 0.42;
-        const rawU = (b.u - startU + elapsed * b.speed) % wrapSpan;
-        const u = startU + rawU;
-        const v = b.v + Math.sin(elapsed * 0.55 + b.phase) * 0.012;
+        for (let i = 0; i < birds.length; i++) {
+          const b = birds[i];
+          const wrapSpan = 0.56;
+          const startU = 0.42;
+          const rawU = (b.u - startU + elapsed * b.speed) % wrapSpan;
+          const u = startU + rawU;
+          const v = b.v + Math.sin(elapsed * 0.55 + b.phase) * 0.012;
 
-        const glideCycle = Math.sin(elapsed * 0.65 + b.phase * 1.4);
-        const flapStrength = glideCycle > b.glideBias ? 0.18 : 1.0;
-        const flap = Math.sin(elapsed * b.flapFreq + b.phase * 3.1) * flapStrength + 0.12;
+          const glideCycle = Math.sin(elapsed * 0.65 + b.phase * 1.4);
+          const flapStrength = glideCycle > b.glideBias ? 0.18 : 1.0;
+          const flap = Math.sin(elapsed * b.flapFreq + b.phase * 3.1) * flapStrength + 0.12;
 
-        const edgeFade = Math.min(rawU / 0.08, (wrapSpan - rawU) / 0.09, 1);
-        const pos = imageToScreen(u, v, w, h);
-        const dynamicBank = b.bank + Math.cos(elapsed * 0.55 + b.phase) * 0.06;
+          const edgeFade = Math.min(rawU / 0.08, (wrapSpan - rawU) / 0.09, 1);
+          const pos = imageToScreen(u, v, w, h);
+          const dynamicBank = b.bank + Math.cos(elapsed * 0.55 + b.phase) * 0.06;
 
-        drawBird(pos.x, pos.y, b.size * dpr * 1.05, flap, dynamicBank, 0.92 * edgeFade);
+          drawBird(pos.x, pos.y, b.size * dpr * 1.05, flap, dynamicBank, 0.92 * edgeFade);
+        }
       }
 
       rafId = requestAnimationFrame(render);
@@ -667,7 +727,11 @@ export default function DwarkaHero({ onReady }) {
     return () => {
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
+      if (retryTimer) clearTimeout(retryTimer);
+      if (resizeObserver) resizeObserver.disconnect();
       window.removeEventListener("resize", resize);
+      glCanvas.removeEventListener("webglcontextlost", handleContextLost, false);
+      glCanvas.removeEventListener("webglcontextrestored", handleContextRestored, false);
     };
   }, [onReady]);
 

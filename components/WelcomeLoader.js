@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import styles from "./WelcomeLoader.module.css";
 
 export default function WelcomeLoader() {
@@ -9,6 +9,11 @@ export default function WelcomeLoader() {
   const [isExiting, setIsExiting] = useState(false);
   const [isDone, setIsDone] = useState(false);
 
+  const intervalRef = useRef(null);
+  const autoExitTimerRef = useRef(null);
+  const doneTimerRef = useRef(null);
+  const hasExitedRef = useRef(false);
+
   const phaseMessages = [
     "Preparing coastal scene...",
     "Loading interactive modules...",
@@ -16,13 +21,33 @@ export default function WelcomeLoader() {
     "Welcome to Dwarka",
   ];
 
+  const clearTimers = useCallback(() => {
+    if (intervalRef.current) {
+      clearInterval(intervalRef.current);
+      intervalRef.current = null;
+    }
+    if (autoExitTimerRef.current) {
+      clearTimeout(autoExitTimerRef.current);
+      autoExitTimerRef.current = null;
+    }
+  }, []);
+
   const handleComplete = useCallback(() => {
+    if (hasExitedRef.current) return;
+    hasExitedRef.current = true;
+    clearTimers();
+    setProgress(100);
+    setPhaseIndex(3);
     setIsExiting(true);
-    setTimeout(() => {
+
+    if (doneTimerRef.current) {
+      clearTimeout(doneTimerRef.current);
+    }
+    doneTimerRef.current = setTimeout(() => {
       setIsDone(true);
       document.body.style.overflow = "";
     }, 950);
-  }, []);
+  }, [clearTimers]);
 
   const handleSkip = useCallback(() => {
     handleComplete();
@@ -32,7 +57,12 @@ export default function WelcomeLoader() {
     document.body.style.overflow = "hidden";
 
     let currentProgress = 0;
-    const interval = setInterval(() => {
+    intervalRef.current = setInterval(() => {
+      if (hasExitedRef.current) {
+        clearTimers();
+        return;
+      }
+
       const increment = Math.max(
         1,
         Math.floor(Math.random() * 3) + (currentProgress > 75 ? 3 : 2)
@@ -51,8 +81,8 @@ export default function WelcomeLoader() {
       }
 
       if (currentProgress >= 100) {
-        clearInterval(interval);
-        setTimeout(() => {
+        clearTimers();
+        autoExitTimerRef.current = setTimeout(() => {
           handleComplete();
         }, 300);
       }
@@ -60,17 +90,24 @@ export default function WelcomeLoader() {
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
+        // Prevent the browser from aborting in-flight image/WebGL loads on Escape
+        e.preventDefault();
+        e.stopPropagation();
         handleSkip();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      clearInterval(interval);
+      clearTimers();
+      if (doneTimerRef.current) {
+        clearTimeout(doneTimerRef.current);
+        doneTimerRef.current = null;
+      }
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
     };
-  }, [handleComplete, handleSkip]);
+  }, [clearTimers, handleComplete, handleSkip]);
 
   if (isDone) return null;
 
